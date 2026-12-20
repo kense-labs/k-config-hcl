@@ -33,9 +33,6 @@ fn read_ident(src: const u8[:], pos: i64&) -> i64, i64 {
 }
 
 fn read_quoted(src: const u8[:], pos: i64&) -> i64, i64, bool {
-    if pos >= src.len || src[pos] != 34 {
-        return 0, 0, false;
-    }
     pos += 1;
     let start = pos;
     while pos < src.len && src[pos] != 34 {

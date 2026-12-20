@@ -1,6 +1,6 @@
 package {
     name = "config_hcl"
-    version = "0.1.1"
+    version = "0.1.2"
     license = "MIT"
     edition = "2026"
     description = "K0214 K 基础表达式读取 (数据格式与安全 / 配置与参数)"
