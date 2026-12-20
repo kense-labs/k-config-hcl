@@ -1,7 +1,7 @@
 namespace config_hcl;
 
 import std;
-import .internal.core;
+import .internal.config_hcl_core;
 
 struct HclAttr {
     blk:   u8[..47] = "",
@@ -52,7 +52,7 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
     var cur_block: u8[..47] = "";
 
     while pos < src.len {
-        core::skip_ws(src, pos);
+        config_hcl_core::skip_ws(src, pos);
         if pos >= src.len {
             break;
         }
@@ -68,16 +68,16 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
             pos += 1;
             continue;
         }
-        let s, e = core::read_ident(src, pos);
+        let s, e = config_hcl_core::read_ident(src, pos);
         if e == s || e - s > 47 {
             doc.error_pos = pos;
             return 1;
         }
         let name = src[s..e];
-        core::skip_ws(src, pos);
+        config_hcl_core::skip_ws(src, pos);
         if pos < src.len && src[pos] == 61 {
             pos += 1;
-            core::skip_ws(src, pos);
+            config_hcl_core::skip_ws(src, pos);
             if pos >= src.len {
                 doc.error_pos = pos;
                 return 1;
@@ -85,7 +85,7 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
             var vs: i64 = 0;
             var ve: i64 = 0;
             if src[pos] == 34 {
-                let qs, qe, ok = core::read_quoted(src, pos);
+                let qs, qe, ok = config_hcl_core::read_quoted(src, pos);
                 if !ok {
                     doc.error_pos = pos;
                     return 2;
@@ -93,7 +93,7 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
                 vs = qs;
                 ve = qe;
             } else {
-                let is_, ie_ = core::read_ident(src, pos);
+                let is_, ie_ = config_hcl_core::read_ident(src, pos);
                 if ie_ == is_ {
                     doc.error_pos = pos;
                     return 1;
@@ -110,13 +110,13 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
         } else {
             // Optional string label before '{'
             if pos < src.len && src[pos] == 34 {
-                let ls, le, ok = core::read_quoted(src, pos);
+                let ls, le, ok = config_hcl_core::read_quoted(src, pos);
                 if !ok {
                     doc.error_pos = pos;
                     return 2;
                 }
                 let _ = le - ls;
-                core::skip_ws(src, pos);
+                config_hcl_core::skip_ws(src, pos);
             }
             if pos >= src.len || src[pos] != 123 {
                 doc.error_pos = pos;

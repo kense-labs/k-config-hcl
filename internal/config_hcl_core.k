@@ -1,4 +1,4 @@
-namespace core;
+namespace config_hcl_core;
 
 import std;
 
