@@ -1,0 +1,144 @@
+namespace config_hcl;
+
+import std;
+import .internal.core;
+
+struct HclAttr {
+    blk:   u8[..47] = "",
+    key:   u8[..47] = "",
+    value: u8[..63] = "",
+}
+
+struct HclDoc {
+    attrs:          HclAttr[32] = [HclAttr { .. }; 32],
+    attr_count:     i64         = 0,
+    block_count:    i64         = 0,
+    max_seen_depth: i64         = 0,
+    error_pos:      i64         = 0,
+}
+
+fn hcl_diagnostic(rc: i64) -> const u8[:] {
+    if rc == 0 {
+        return "ok";
+    }
+    if rc == 1 {
+        return "unexpected_token";
+    }
+    if rc == 2 {
+        return "unterminated_string";
+    }
+    if rc == 3 {
+        return "unbalanced_braces";
+    }
+    if rc == 4 {
+        return "depth_exceeded";
+    }
+    return "capacity_exceeded";
+}
+
+fn lookup_attr(doc: HclDoc&, blk: const u8[:], key: const u8[:]) -> const u8[:] {
+    for i in doc.attr_count {
+        if doc.attrs[i].blk[..] == blk && doc.attrs[i].key[..] == key {
+            return doc.attrs[i].value[..];
+        }
+    }
+    return "";
+}
+
+fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
+    var next = HclDoc { .. };
+    var pos:       i64      = 0;
+    var depth:     i64      = 0;
+    var cur_block: u8[..47] = "";
+
+    while pos < src.len {
+        core::skip_ws(src, pos);
+        if pos >= src.len {
+            break;
+        }
+        if src[pos] == 125 {
+            if depth == 0 {
+                doc.error_pos = pos;
+                return 3;
+            }
+            depth -= 1;
+            if depth == 0 {
+                cur_block = "";
+            }
+            pos += 1;
+            continue;
+        }
+        let s, e = core::read_ident(src, pos);
+        if e == s || e - s > 47 {
+            doc.error_pos = pos;
+            return 1;
+        }
+        let name = src[s..e];
+        core::skip_ws(src, pos);
+        if pos < src.len && src[pos] == 61 {
+            pos += 1;
+            core::skip_ws(src, pos);
+            if pos >= src.len {
+                doc.error_pos = pos;
+                return 1;
+            }
+            var vs: i64 = 0;
+            var ve: i64 = 0;
+            if src[pos] == 34 {
+                let qs, qe, ok = core::read_quoted(src, pos);
+                if !ok {
+                    doc.error_pos = pos;
+                    return 2;
+                }
+                vs = qs;
+                ve = qe;
+            } else {
+                let is_, ie_ = core::read_ident(src, pos);
+                if ie_ == is_ {
+                    doc.error_pos = pos;
+                    return 1;
+                }
+                vs = is_;
+                ve = ie_;
+            }
+            if ve - vs > 63 || next.attr_count >= 32 {
+                doc.error_pos = pos;
+                return 5;
+            }
+            next.attrs[next.attr_count] = HclAttr { blk: cur_block[..], key: name, value: src[vs..ve] };
+            next.attr_count += 1;
+        } else {
+            // Optional string label before '{'
+            if pos < src.len && src[pos] == 34 {
+                let ls, le, ok = core::read_quoted(src, pos);
+                if !ok {
+                    doc.error_pos = pos;
+                    return 2;
+                }
+                let _ = le - ls;
+                core::skip_ws(src, pos);
+            }
+            if pos >= src.len || src[pos] != 123 {
+                doc.error_pos = pos;
+                return 1;
+            }
+            pos += 1;
+            depth += 1;
+            if depth > next.max_seen_depth {
+                next.max_seen_depth = depth;
+            }
+            if depth > max_depth {
+                doc.error_pos = pos;
+                return 4;
+            }
+            cur_block = name;
+            next.block_count += 1;
+        }
+    }
+    if depth != 0 {
+        doc.error_pos = pos;
+        return 3;
+    }
+    doc = next;
+    return 0;
+}
