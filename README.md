@@ -1,6 +1,6 @@
 # k-config-hcl
 
-K0214 · 基础表达式读取 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0214 · 基础表达式读取 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 HCL 块与属性配置解析，支持 block "label" { key = value }、嵌套深度限制与花括号配对校验。
 
@@ -11,7 +11,7 @@ HCL 块与属性配置解析，支持 block "label" { key = value }、嵌套深�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import config_hcl;`：
 
 ```sh
-k add kense-labs/k-config-hcl --version "^0.1.0"
+k add kense-labs/k-config-hcl --version "^0.1.1"
 k lock
 k audit
 ```
