@@ -38,8 +38,8 @@ fn hcl_diagnostic(rc: i64) -> const u8[:] {
 
 fn lookup_attr(doc: HclDoc&, blk: const u8[:], key: const u8[:]) -> const u8[:] {
     for i in doc.attr_count {
-        if doc.attrs[i].blk[..] == blk && doc.attrs[i].key[..] == key {
-            return doc.attrs[i].value[..];
+        if doc.attrs[(i) & 31].blk[..] == blk && doc.attrs[(i) & 31].key[..] == key {
+            return doc.attrs[(i) & 31].value[..];
         }
     }
     return "";
@@ -56,7 +56,7 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
         if pos >= src.len {
             break;
         }
-        if src[pos] == 125 {
+        if config_hcl_core::_k_at(src[..], pos) == 125 {
             if depth == 0 {
                 doc.error_pos = pos;
                 return 3;
@@ -73,9 +73,9 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
             doc.error_pos = pos;
             return 1;
         }
-        let name = src[s..e];
+        let name = config_hcl_core::_k_sub(src[..], s, e);
         config_hcl_core::skip_ws(src, pos);
-        if pos < src.len && src[pos] == 61 {
+        if pos < src.len && config_hcl_core::_k_at(src[..], pos) == 61 {
             pos += 1;
             config_hcl_core::skip_ws(src, pos);
             if pos >= src.len {
@@ -84,7 +84,7 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
             }
             var vs: i64 = 0;
             var ve: i64 = 0;
-            if src[pos] == 34 {
+            if config_hcl_core::_k_at(src[..], pos) == 34 {
                 let qs, qe, ok = config_hcl_core::read_quoted(src, pos);
                 if !ok {
                     doc.error_pos = pos;
@@ -105,11 +105,11 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
                 doc.error_pos = pos;
                 return 5;
             }
-            next.attrs[next.attr_count] = HclAttr { blk: cur_block[..], key: name, value: src[vs..ve] };
+            next.attrs[(next.attr_count) & 31] = HclAttr { blk: cur_block[..], key: name, value: config_hcl_core::_k_sub(src[..], vs, ve) };
             next.attr_count += 1;
         } else {
             // Optional string label before '{'
-            if pos < src.len && src[pos] == 34 {
+            if pos < src.len && config_hcl_core::_k_at(src[..], pos) == 34 {
                 let ls, le, ok = config_hcl_core::read_quoted(src, pos);
                 if !ok {
                     doc.error_pos = pos;
@@ -118,7 +118,7 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
                 let _ = le - ls;
                 config_hcl_core::skip_ws(src, pos);
             }
-            if pos >= src.len || src[pos] != 123 {
+            if pos >= src.len || config_hcl_core::_k_at(src[..], pos) != 123 {
                 doc.error_pos = pos;
                 return 1;
             }
