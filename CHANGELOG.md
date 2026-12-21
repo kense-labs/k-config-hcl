@@ -2,6 +2,14 @@
 
 All notable changes to `k-config-hcl` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.2.0] - 2026-12-22
+
+### Added
+- `has_attr`, `lookup_attr_or`, and `count_block_attrs` for block attribute queries.
+
+### Changed
+- Inlined lookup helpers and copied only populated attributes on commit in `parse_blocks`.
+
 ## [0.1.3] - 2026-12-21
 
 ### Performance & Verification

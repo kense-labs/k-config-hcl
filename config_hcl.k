@@ -17,7 +17,7 @@ struct HclDoc {
     error_pos:      i64         = 0,
 }
 
-fn hcl_diagnostic(rc: i64) -> const u8[:] {
+inline fn hcl_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 {
         return "ok";
     }
@@ -36,13 +36,41 @@ fn hcl_diagnostic(rc: i64) -> const u8[:] {
     return "capacity_exceeded";
 }
 
-fn lookup_attr(doc: HclDoc&, blk: const u8[:], key: const u8[:]) -> const u8[:] {
+inline fn lookup_attr(doc: HclDoc&, blk: const u8[:], key: const u8[:]) -> const u8[:] {
     for i in doc.attr_count {
         if doc.attrs[(i) & 31].blk[..] == blk && doc.attrs[(i) & 31].key[..] == key {
             return doc.attrs[(i) & 31].value[..];
         }
     }
     return "";
+}
+
+inline fn has_attr(doc: HclDoc&, blk: const u8[:], key: const u8[:]) -> bool {
+    for i in doc.attr_count {
+        if doc.attrs[(i) & 31].blk[..] == blk && doc.attrs[(i) & 31].key[..] == key {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn lookup_attr_or(doc: HclDoc&, blk: const u8[:], key: const u8[:], fallback: const u8[:]) -> const u8[:] {
+    for i in doc.attr_count {
+        if doc.attrs[(i) & 31].blk[..] == blk && doc.attrs[(i) & 31].key[..] == key {
+            return doc.attrs[(i) & 31].value[..];
+        }
+    }
+    return fallback;
+}
+
+inline fn count_block_attrs(doc: HclDoc&, blk: const u8[:]) -> i64 {
+    var n: i64 = 0;
+    for i in doc.attr_count {
+        if doc.attrs[(i) & 31].blk[..] == blk {
+            n += 1;
+        }
+    }
+    return n;
 }
 
 fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
@@ -139,6 +167,12 @@ fn parse_blocks(doc: HclDoc&, src: const u8[:], max_depth: i64) -> i64 {
         doc.error_pos = pos;
         return 3;
     }
-    doc = next;
+    for i in next.attr_count {
+        doc.attrs[(i) & 31] = next.attrs[(i) & 31];
+    }
+    doc.attr_count = next.attr_count;
+    doc.block_count = next.block_count;
+    doc.max_seen_depth = next.max_seen_depth;
+    doc.error_pos = 0;
     return 0;
 }

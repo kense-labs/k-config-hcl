@@ -8,6 +8,10 @@ fn main() {
     assert(rc == 0 && doc.block_count == 1 && doc.attr_count == 2);
     assert(config_hcl::lookup_attr(doc, "service", "port") == "8080");
     assert(config_hcl::lookup_attr(doc, "service", "tls") == "on");
+    assert(config_hcl::has_attr(doc, "service", "port") && !config_hcl::has_attr(doc, "service", "missing"));
+    assert(config_hcl::lookup_attr_or(doc, "service", "missing", "fallback") == "fallback");
+    assert(config_hcl::lookup_attr_or(doc, "service", "tls", "off") == "on");
+    assert(config_hcl::count_block_attrs(doc, "service") == 2 && config_hcl::count_block_attrs(doc, "other") == 0);
 
     // Depth exceeded rejected
     let deep = "a { b { c { x = 1 } } }";

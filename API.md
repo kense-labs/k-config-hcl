@@ -3,7 +3,11 @@
 建议导入名为 `config_hcl`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-parse_blocks(input, options) -> Result
+parse_blocks(doc, src, max_depth) -> i64
+lookup_attr(doc, blk, key) -> const u8[:]
+has_attr(doc, blk, key) -> bool
+lookup_attr_or(doc, blk, key, fallback) -> const u8[:]
+count_block_attrs(doc, blk) -> i64
 hcl_diagnostic(error) -> Diagnostic
 ```
 

@@ -24,7 +24,7 @@ fn main() {
                 let rc = config_hcl::parse_blocks(doc, src[..], max_d);
                 let actual = rc == 0;
                 let post = if expected {
-                    doc.block_count == depth && doc.attr_count == 1 && doc.max_seen_depth == depth
+                    doc.block_count == depth && doc.attr_count == 1 && doc.max_seen_depth == depth && config_hcl::has_attr(doc, "b", "k") && config_hcl::lookup_attr_or(doc, "b", "missing", "d") == "d" && config_hcl::count_block_attrs(doc, "b") == 1
                 } else {
                     doc.block_count == 0 && rc != 0
                 };

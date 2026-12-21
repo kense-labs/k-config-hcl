@@ -21,7 +21,7 @@ HCL 块与属性配置解析，支持 block "label" { key = value }、嵌套深�
 Install via the K package manager (`k >= 0.8.5`) with SemVer range resolution:
 
 ```sh
-k add kense-labs/k-config-hcl --version "^0.1.3"
+k add kense-labs/k-config-hcl --version "^0.2.0"
 k lock
 k audit
 ```
